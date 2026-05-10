@@ -1,92 +1,234 @@
+<div align="center">
+
 # Clarity
 
-> Realist response mode for Claude Code. No toxic positivity. No doomerism. No hedging. Base rates, probabilities, and named uncertainty.
+**An evidence-based reasoning mode for Claude Code.**
+**No toxic positivity. No doomerism. No hedging.**
 
-## What It Does
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-Skill-orange.svg)](https://docs.claude.com/claude-code)
+[![Status: Stable](https://img.shields.io/badge/status-stable-green.svg)]()
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
 
-Most AI assistants drift into one of three failure modes when asked a hard question:
+*Base rates. Probabilities. Named uncertainty. Conditional outcomes.*
+*The decision stays yours.*
 
-| Trap | Sounds like | Cost |
-|------|-------------|------|
-| **Toxic positive** | "You got this!" | Empty validation, real money wasted |
-| **Doomer** | "99% fail, give up" | False precision, viable plans killed |
-| **Hedge** | "It depends" | Coward's escape, no signal delivered |
+</div>
 
-Clarity avoids all three. It puts numbers, base rates, and conditional outcomes on the table. The decision stays yours.
+---
 
-## Output Format
+## Table of Contents
+
+- [The Problem](#the-problem)
+- [The Solution](#the-solution)
+- [Quick Demo](#quick-demo)
+- [Installation](#installation)
+- [Usage](#usage)
+- [How It Works](#how-it-works)
+- [File Structure](#file-structure)
+- [When NOT to Use](#when-not-to-use)
+- [Comparison](#comparison)
+- [FAQ](#faq)
+- [Credits](#credits)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## The Problem
+
+Ask any AI assistant a hard decision question and it usually falls into one of three failure modes:
+
+<table>
+<thead>
+<tr>
+<th align="left" width="20%">Trap</th>
+<th align="left" width="40%">Sounds like</th>
+<th align="left" width="40%">What you actually get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Toxic positivity</b></td>
+<td><i>"You got this!"</i><br><i>"Great idea!"</i></td>
+<td>Empty validation. Real money and time wasted on plans that should have been killed at the question stage.</td>
+</tr>
+<tr>
+<td><b>Doomerism</b></td>
+<td><i>"99% fail."</i><br><i>"Don't bother."</i></td>
+<td>False precision, morale damage, viable projects crushed.</td>
+</tr>
+<tr>
+<td><b>Hedging</b></td>
+<td><i>"It depends."</i><br><i>"Pros and cons either way."</i></td>
+<td>No signal delivered. You leave no smarter than you arrived.</td>
+</tr>
+</tbody>
+</table>
+
+All three feel like helpful answers. None of them are.
+
+---
+
+## The Solution
+
+Clarity is a structured response mode that puts **numbers, base rates, and conditional outcomes** on the table — and explicitly labels what it doesn't know.
+
+### Output Format
 
 ```
 BASE RATE
-[Class success/failure rate, sourced or labeled estimate]
+  Class success/failure rate, sourced or labeled estimate.
 
 YOUR POSITION
-[Where you stand vs the class median, given known factors]
+  Where you stand vs the class median, given known factors.
 
 TOP 3 FAILURE MODES
-1. [Mode] — P≈X%, [why]
-2. [Mode] — P≈X%, [why]
-3. [Mode] — P≈X%, [why]
+  1. Failure mode — P≈X%, mechanism
+  2. Failure mode — P≈X%, mechanism
+  3. Failure mode — P≈X%, mechanism
 
 CONDITIONAL OUTCOMES
-- If [condition A]: [outcome A]
-- If [condition B]: [outcome B]
+  If condition A: outcome A
+  If condition B: outcome B
 
 WHAT I DON'T KNOW
-[Explicit epistemic gaps]
+  Explicit epistemic gaps, prioritized.
 
 NEXT STEP
-[Cheap, testable action]
+  One cheap, testable action that improves the estimate.
 ```
 
-The structure adapts to question complexity (minimal / standard / deep templates).
+The structure adapts to question complexity (minimal / standard / deep templates). Simple questions get short answers; multi-month commitments get full analysis with premortems and tripwires.
+
+---
+
+## Quick Demo
+
+**Question:** *"Should we rewrite our 5-year-old monolith in a new language?"*
+
+<table>
+<tr>
+<td valign="top" width="50%">
+
+**Standard assistant**
+
+> Rewrites can be valuable but come with risks. Consider factors like team size, business needs, and technical debt. There are pros and cons to a full rewrite versus incremental refactoring. It really depends on your situation.
+
+</td>
+<td valign="top" width="50%">
+
+**Clarity**
+
+> **BASE RATE**
+> Major rewrites that ship feature parity: minority outcome (1 in 3 to 1 in 5, varies by definition).
+>
+> **TOP 3 FAILURE MODES**
+> 1. Scope creep mid-rewrite (P≈60%)
+> 2. Feature parity drag — last 20% takes 80% (P≈50%)
+> 3. Talent attrition over rewrite duration (P≈30%)
+>
+> **CONDITIONAL OUTCOMES**
+> - Strangler fig + frozen scope + 12+ month runway: **~50-60% success**
+> - Big-bang + concurrent feature work + <6 month runway: **~10-20% success**
+>
+> **NEXT STEP**
+> Spend one week mapping undocumented behavior in the existing system. Most rewrites fail because the old system *is* the spec.
+
+</td>
+</tr>
+</table>
+
+One of these helps you decide. The other doesn't.
+
+> [!TIP]
+> See [`references/09-examples.md`](references/09-examples.md) for five more worked examples across software, career, OSS, infrastructure, and skill acquisition.
+
+---
 
 ## Installation
 
-### Claude Code
+### Option 1 — Clone (recommended)
 
 ```bash
 git clone https://github.com/<your-username>/clarity ~/.claude/skills/clarity
 ```
 
-The skill auto-loads on Claude Code startup. Verify by typing `/help` and looking for `clarity` in the skills list.
+The skill auto-loads on the next Claude Code session. Verify by typing `/help` and looking for `clarity` in the skills list.
 
-### Optional: Slash Command
+### Option 2 — Manual
+
+1. Download or zip the repo.
+2. Copy the `clarity/` folder into `~/.claude/skills/`.
+3. Restart Claude Code.
+
+### Optional — Slash command
+
+To enable `/clarity` as a shortcut:
 
 ```bash
-mkdir -p ~/.claude/commands
 cp ~/.claude/skills/clarity/commands/clarity.md ~/.claude/commands/
 ```
 
-Now `/clarity <question>` is available as a shortcut.
-
 ### Verify
+
+In Claude Code:
 
 ```
 /clarity Should I rewrite our backend in a different language?
 ```
 
-If the skill is loaded, the response follows the structured format above.
+If the response begins with `BASE RATE`, the skill is active.
+
+---
 
 ## Usage
 
-### Trigger Phrases
+### Trigger phrases
 
-The skill auto-activates on:
+Clarity auto-activates on any of these:
 
-- `/clarity <question>`
-- "give me a realistic answer"
-- "no sugar coating"
-- "give me clarity on this"
-- "base rate this for me"
-- "no toxic positivity, just facts"
-- "honestly, what are the odds"
+| Trigger | Use case |
+| --- | --- |
+| `/clarity <question>` | Explicit invocation |
+| `"give me a realistic answer"` | Mid-conversation request |
+| `"no sugar coating"` | Cut through pleasantries |
+| `"give me clarity on this"` | Natural phrasing |
+| `"base rate this"` | Probability framing |
+| `"what are the odds"` | Odds framing |
+| `"no toxic positivity"` | Explicit anti-cheerleading |
+| `"cut through the fog"` | Decision under ambiguity |
 
 ### Disable
 
-- "normal mode"
-- "stop clarity"
-- "exit clarity"
+| Phrase | Effect |
+| --- | --- |
+| `"normal mode"` | Drop the frame |
+| `"stop clarity"` | Drop the frame |
+| `"exit clarity"` | Drop the frame |
+
+The skill respects override immediately. It does not re-impose unless you bring it back.
+
+---
+
+## How It Works
+
+Clarity is built from five intellectual foundations, packaged operationally:
+
+| Foundation | Source | What it contributes |
+| --- | --- | --- |
+| Base-rate reasoning | Kahneman & Tversky | Reference-class forecasting beats narrative |
+| Calibrated forecasting | Tetlock — *Superforecasting* | Probability bands, calibration discipline |
+| Premortem method | Klein — *Sources of Power* | Surfaces failure modes optimism filters out |
+| Probabilistic decisions | Duke — *Thinking in Bets* | Resulting vs decision quality, EV under uncertainty |
+| Asymmetric outcomes | Taleb | Reversibility, tail risk, ruin avoidance |
+
+The skill is **not original research**. The contribution is the operational packaging: a structured frame an AI can apply consistently, with explicit boundaries on when not to.
+
+> [!IMPORTANT]
+> **No hallucinated statistics.** If a base rate isn't known, the skill says so explicitly. Numbers are sourced or labeled as estimates.
+
+---
 
 ## File Structure
 
@@ -96,80 +238,154 @@ clarity/
 ├── README.md                      # This file
 ├── LICENSE                        # MIT
 ├── references/                    # Deep content, loaded on demand
-│   ├── 01-philosophy.md           # 3 traps, core stance, tone rules
-│   ├── 02-base-rates.md           # Base rate library, sourcing discipline
-│   ├── 03-uncertainty.md          # Aleatoric / epistemic / model uncertainty
-│   ├── 04-premortem.md            # Failure mode protocol (Klein method)
-│   ├── 05-cope-patterns.md        # Self-deception detection, survivorship bias
-│   ├── 06-templates.md            # Response skeletons (minimal / standard / deep)
-│   ├── 07-cost-benefit.md         # 4-dimension decision analysis
-│   ├── 08-boundaries.md           # When mode is off, crisis handling
-│   └── 09-examples.md             # Worked examples across domains
+│   ├── 01-philosophy.md           #  3 traps, core stance, tone rules
+│   ├── 02-base-rates.md           #  Base rate library, sourcing discipline
+│   ├── 03-uncertainty.md          #  Aleatoric / epistemic / model uncertainty
+│   ├── 04-premortem.md            #  Failure mode protocol (Klein method)
+│   ├── 05-cope-patterns.md        #  Self-deception detection, survivorship bias
+│   ├── 06-templates.md            #  Response skeletons (minimal / standard / deep)
+│   ├── 07-cost-benefit.md         #  4-dimension decision analysis
+│   ├── 08-boundaries.md           #  When mode is off, crisis handling
+│   └── 09-examples.md             #  Worked examples across domains
 └── commands/
     └── clarity.md                 # Optional /clarity slash command
 ```
 
-This follows the standard Claude Code skill layout: `SKILL.md` at the root with frontmatter, deep content under `references/` loaded on demand.
+Standard Claude Code skill layout: `SKILL.md` at root, deep content under `references/` loaded on demand. Each reference file is single-purpose and self-contained — Claude pulls only what's relevant per question to keep context tight.
 
-Each file is self-contained and single-purpose. Claude loads only what's relevant per question, keeping context tight.
+---
 
 ## When NOT to Use
 
-The skill auto-detects and falls back to standard mode for:
+Clarity is a powerful frame, but it is the wrong frame for some questions. The skill auto-detects these and falls back to standard mode:
 
-- **Crisis situations** (mental health, medical emergencies, immediate danger)
-- **Value / ethics / religious** questions
-- **Pure creative / artistic** work
-- **Genuinely unknowable** questions
-- **User explicit override**
+<table>
+<thead>
+<tr>
+<th width="30%">Off-condition</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Crisis situations</b></td>
+<td>Mental health, medical emergencies, immediate danger. Switches to acknowledgment + appropriate resources.</td>
+</tr>
+<tr>
+<td><b>Value / ethics questions</b></td>
+<td>"Should I forgive…", "Is X morally right…" — not probability questions. Helps articulate framework instead.</td>
+</tr>
+<tr>
+<td><b>Pure creative work</b></td>
+<td>The art itself, not its commercial path. Engages with substance, not statistics.</td>
+</tr>
+<tr>
+<td><b>Genuinely unknowable</b></td>
+<td>"Will X happen on date Y in 100 years" — wide bands are uninformative. Says so directly.</td>
+</tr>
+<tr>
+<td><b>User override</b></td>
+<td>"Just listen" / "I need encouragement" / "Stop clarity" — honored immediately.</td>
+</tr>
+</tbody>
+</table>
 
-See `08-boundaries.md` for full off-conditions.
+Full off-conditions in [`references/08-boundaries.md`](references/08-boundaries.md).
 
-## Philosophy
+---
 
-The skill treats the user as an adult capable of handling probability. It doesn't validate, doesn't catastrophize, doesn't dodge.
+## Comparison
 
-If a base rate isn't known, the skill says so explicitly. **No hallucinated statistics.** Numbers are sourced or labeled as estimates.
+<table>
+<thead>
+<tr>
+<th align="left">Question</th>
+<th align="left">Standard mode</th>
+<th align="left">Clarity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Should I do X?"</td>
+<td>"It depends, here are pros and cons…"</td>
+<td>Base rate → your position → failure modes → conditional outcomes → next step</td>
+</tr>
+<tr>
+<td>"How long will this take?"</td>
+<td>"It depends on many factors."</td>
+<td>"Class median: N months. Drivers that adjust it: A, B, C. Your band: X-Y."</td>
+</tr>
+<tr>
+<td>"Is this realistic?"</td>
+<td>"Yes, with hard work!" or "Very difficult."</td>
+<td>"Class base rate: X%. Where you fall: above/below median because… What would change the estimate: …"</td>
+</tr>
+<tr>
+<td>"What are my chances?"</td>
+<td>Round number with false precision.</td>
+<td>Calibrated band with sourced reasoning, plus the assumptions that drive it.</td>
+</tr>
+</tbody>
+</table>
 
-The voice is that of an operator: someone who has run the numbers, knows the failure modes, and is reporting findings. Operators don't moralize. They put data on the table and step back.
+---
 
-## Comparison to Standard Mode
+## FAQ
 
-| Question | Standard mode | Clarity |
-|----------|---------------|--------------|
-| "Should I do X?" | "It depends, here are pros and cons..." | Base rate, position, failure modes, conditional outcomes |
-| "How long will this take?" | "It depends on many factors..." | Median for class with band; predictors that adjust it |
-| "Is this realistic?" | "Yes, with hard work!" or "No, very difficult" | Class base rate, where you fall, what would change the estimate |
+<details>
+<summary><b>Is this just doomer mode in disguise?</b></summary>
 
-## Design Principles
+No. Clarity calls out doomerism as a failure mode in [`references/01-philosophy.md`](references/01-philosophy.md). If the data supports your plan, the response says so. The aim is calibration, not pessimism.
 
-- **Domain-neutral.** No examples assume a specific industry, audience, or worldview.
-- **Self-contained.** No dependencies on other skills, agents, or external services.
-- **Compact.** Each file is single-purpose. Total skill is small.
-- **Source-honest.** Statistics are labeled as estimate or sourced; no false precision.
-- **Forkable.** If you adapt it, keep these properties.
+</details>
 
-## Contributing
+<details>
+<summary><b>What if I just want encouragement?</b></summary>
 
-PRs welcome for:
-- Additional base rates with verifiable sources
-- New cope patterns with clear corrections
-- Domain-neutral example expansions
-- Translations (preserving structure)
+Say so. Triggers like *"I just need encouragement right now"* or *"stop clarity"* drop the frame immediately. Clarity is a tool, not a personality.
 
-Avoid:
-- Personal anecdotes
-- Untraceable statistics
-- Domain-specific bias
-- Examples that assume a specific industry, country, or demographic
+</details>
 
-## License
+<details>
+<summary><b>Where do the statistics come from?</b></summary>
 
-MIT — see [LICENSE](LICENSE).
+Where possible, sourced (Tetlock, Kahneman, BLS, Standish CHAOS, etc.). Where not, **explicitly labeled as estimate with confidence level**. The skill is designed to refuse hallucinating precise numbers.
+
+</details>
+
+<details>
+<summary><b>Does this work for code review / debugging / writing?</b></summary>
+
+It's optimized for **decisions and feasibility questions**, not implementation tasks. For code work, use Claude Code's standard mode or other specialized skills.
+
+</details>
+
+<details>
+<summary><b>Can I fork and customize?</b></summary>
+
+Yes — MIT licensed. The skill is intentionally domain-neutral so it's easy to add industry-specific base rates without touching the core philosophy. PRs welcome (see [Contributing](#contributing)).
+
+</details>
+
+<details>
+<summary><b>Does this work outside Claude Code?</b></summary>
+
+The skill format targets Claude Code, but the content (`SKILL.md` + `references/`) is plain Markdown. You can adapt the prompt structure to any LLM that accepts long-form system instructions.
+
+</details>
+
+<details>
+<summary><b>Why "Clarity"?</b></summary>
+
+Clarity = cutting through fog. The skill replaces emotional framing and verbal hedging with a clear evidentiary picture. The user decides; the skill just sharpens what they're deciding *from*.
+
+</details>
+
+---
 
 ## Credits
 
-Frameworks the skill draws on:
+This skill is a **synthesis**, not original research. It draws on:
 
 - Annie Duke — *Thinking in Bets* (probabilistic decision-making)
 - Daniel Kahneman — *Thinking, Fast and Slow* (base rate neglect, heuristics)
@@ -177,4 +393,47 @@ Frameworks the skill draws on:
 - Gary Klein — premortem methodology (*Sources of Power*)
 - Nassim Taleb — asymmetric outcomes, antifragility (informal influence on the cost-benefit frame)
 
-This skill is a synthesis, not original research. The contribution is the operational packaging: a structured frame an AI can apply consistently, with explicit boundaries on when not to.
+The contribution here is the **operational packaging**: a structured frame an LLM can apply consistently, with explicit off-conditions for when it would do harm.
+
+---
+
+## Contributing
+
+PRs welcome for:
+
+- Additional base rates **with verifiable sources** (preferred over anecdote)
+- New cope patterns with clear corrective framings
+- Domain-neutral example expansions
+- Translations (preserving structure)
+
+Avoid:
+
+- Personal anecdotes
+- Untraceable statistics
+- Domain-specific bias (industry, country, demographic)
+- Examples that assume a specific user profile
+
+### Development principles
+
+When adapting or extending the skill, preserve these properties:
+
+1. **Domain-neutral** — no example should assume a specific industry or audience.
+2. **Self-contained** — no dependencies on other skills, agents, or services.
+3. **Compact** — each file is single-purpose. Resist scope creep.
+4. **Source-honest** — every statistic is sourced or labeled as estimate.
+5. **Forkable** — keep the structure simple enough to adapt.
+
+---
+
+## License
+
+[MIT](LICENSE) — use, modify, distribute freely. Attribution appreciated but not required.
+
+---
+
+<div align="center">
+
+**If Clarity changes how you make a decision, star the repo.**
+**If it doesn't, open an issue and tell us why.**
+
+</div>
