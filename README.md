@@ -25,6 +25,7 @@
 - [Installation](#installation)
 - [Usage](#usage)
 - [How It Works](#how-it-works)
+- [Limitations](#limitations)
 - [File Structure](#file-structure)
 - [When NOT to Use](#when-not-to-use)
 - [Comparison](#comparison)
@@ -151,7 +152,7 @@ One of these helps you decide. The other doesn't.
 ### Option 1 — Clone (recommended)
 
 ```bash
-git clone https://github.com/<your-username>/clarity ~/.claude/skills/clarity
+git clone https://github.com/cemkazim/clarity ~/.claude/skills/clarity
 ```
 
 The skill auto-loads on the next Claude Code session. Verify by typing `/help` and looking for `clarity` in the skills list.
@@ -226,7 +227,71 @@ Clarity is built from five intellectual foundations, packaged operationally:
 The skill is **not original research**. The contribution is the operational packaging: a structured frame an AI can apply consistently, with explicit boundaries on when not to.
 
 > [!IMPORTANT]
-> **No hallucinated statistics.** If a base rate isn't known, the skill says so explicitly. Numbers are sourced or labeled as estimates.
+> **No hallucinated statistics — by design.** If a base rate isn't known, the skill is instructed to say so explicitly. Numbers should be sourced or labeled as estimates. The implementation aims at this; the underlying LLM is not perfect. See [Limitations](#limitations).
+
+---
+
+## Limitations
+
+Clarity is a thinking aid, not an oracle. Be aware of the following before relying on its output for a real decision.
+
+> [!WARNING]
+> **The underlying LLM can still hallucinate.** Despite the skill being designed to refuse fabricated statistics, the model may occasionally invent a number, misattribute a source, or pick the wrong reference class. **Cross-check any load-bearing statistic before acting on it.**
+
+<table>
+<thead>
+<tr>
+<th align="left" width="30%">Limitation</th>
+<th align="left">What it means in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Estimates can be wrong</b></td>
+<td>Even well-calibrated probabilities miss. A 70% confident estimate is wrong ~30% of the time — that's the math, not a bug.</td>
+</tr>
+<tr>
+<td><b>Base rates may be stale or misapplied</b></td>
+<td>Reference classes are judgment calls. Wrong class equals wrong answer. The skill picks classes that <i>seem</i> right; you know your situation better.</td>
+</tr>
+<tr>
+<td><b>Sources may be paraphrased or imprecise</b></td>
+<td>Attribution to Kahneman, Tetlock, etc. is directional. For citation-grade work, verify the original.</td>
+</tr>
+<tr>
+<td><b>No domain expertise</b></td>
+<td>Clarity doesn't know your industry's quirks, your company's politics, or your local regulations. A subject-matter expert beats it on case-specific knowledge.</td>
+</tr>
+<tr>
+<td><b>No private information</b></td>
+<td>It only sees what you tell it. Hidden constraints (contracts, relationships, finances, health, internal politics) can't be factored if not surfaced.</td>
+</tr>
+<tr>
+<td><b>Calibration is statistical, not per-response</b></td>
+<td>Calibration claims apply across many forecasts, not any single one. The next response may still be off.</td>
+</tr>
+<tr>
+<td><b>Structured ≠ correct</b></td>
+<td>A confident-looking <code>BASE RATE / FAILURE MODES / NEXT STEP</code> block is still an output, not a verdict. The structure helps you think; it doesn't guarantee the content.</td>
+</tr>
+<tr>
+<td><b>Cannot replace human judgment</b></td>
+<td>Output is structured <i>input</i> to your decision — not the decision itself. Especially for irreversible moves, treat Clarity as one input among several.</td>
+</tr>
+</tbody>
+</table>
+
+### How to use it well
+
+- **Treat numbers as starting points, not endpoints.** Use them to frame your thinking, then dig into the ones that matter.
+- **Push back on the reference class.** If the class feels wrong, say so — ask for a different decomposition.
+- **Verify load-bearing claims independently** before acting on a Clarity output for a high-stakes decision.
+- **Combine with domain experts.** Use Clarity for structure; use humans for context Clarity can't see.
+- **Watch for false confidence in well-formatted output.** Structure makes outputs look authoritative. They aren't necessarily more correct than less-structured ones.
+
+### Reporting errors
+
+If you spot a wrong base rate, a misattribution, or a failure mode you think the skill should have caught, please [open an issue](../../issues). Specific corrections with sources are the most valuable contributions.
 
 ---
 
